@@ -345,16 +345,31 @@ nav{display:flex;align-items:stretch;border-bottom:1px solid var(--bdr);backgrou
 .pv-np-label{font-family:var(--sans);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .pv-np-title{font-family:var(--serif);font-size:1.15rem;line-height:1.3;color:var(--head)}
 .pv-np:hover .pv-np-title{color:var(--a1)}
-.pv-respond{padding:2rem;border:1px solid var(--bdr);border-radius:12px;background:color-mix(in srgb,var(--bg2) 70%,transparent)}
-.pv-respond-head{margin-bottom:1.6rem}
-.pv-respond-title{font-family:var(--serif);font-size:1.5rem;font-weight:300;color:var(--head);margin-bottom:.35rem}
-.pv-respond-sub{font-family:var(--prose);font-style:italic;font-size:.92rem;color:var(--muted)}
-.pv-respond-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.pv-respond-actions{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-.pv-respond-status{font-family:var(--prose);font-style:italic;font-size:.9rem;color:var(--muted)}
+.pv-respond{margin-top:.5rem}
+.cm-title{font-family:var(--sans);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:1.1rem}
+.cm-box{display:flex;gap:.85rem;align-items:flex-start}
+.cm-avatar{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg3);color:var(--muted);font-family:var(--sans);font-size:.85rem;font-weight:500;text-transform:uppercase}
+.cm-avatar svg{width:18px;height:18px}
+.cm-avatar.has{background:color-mix(in srgb,var(--a1) 22%,var(--bg3));color:var(--head)}
+.cm-main{flex:1;min-width:0}
+.cm-main textarea,.cm-extra input{width:100%;background:transparent;border:none;border-bottom:1px solid var(--bdr);color:var(--head);font-family:var(--sans);font-size:.93rem;line-height:1.55;padding:.5rem 0;outline:none;transition:border-color .2s}
+.cm-main textarea{resize:none;overflow:hidden;min-height:2.3rem;display:block}
+.cm-main textarea:focus,.cm-extra input:focus{border-color:var(--a2)}
+.cm-main textarea.err{border-color:var(--a1)}
+.cm-main ::placeholder{color:var(--muted)}
+.cm-extra{display:none;grid-template-columns:1fr 1fr;gap:1rem;margin-top:.4rem}
+.cm-actions{display:none;align-items:center;justify-content:flex-end;gap:.9rem;margin-top:.9rem;flex-wrap:wrap}
+.cm-box.open .cm-extra{display:grid}
+.cm-box.open .cm-actions{display:flex}
+.cm-note{margin-right:auto;font-family:var(--sans);font-size:.7rem;color:var(--muted)}
+.cm-post{background:var(--a1);color:#fff;border:none;border-radius:999px;padding:.45rem 1.25rem;font-family:var(--sans);font-size:.78rem;font-weight:500;cursor:pointer;transition:opacity .2s,filter .2s}
+.cm-post:hover{filter:brightness(1.08)}
+.cm-post:disabled{opacity:.6;cursor:default}
+.pv-respond-status{font-family:var(--sans);font-size:.78rem;color:var(--muted)}
 .pv-respond-status.ok{color:var(--a2)}
 .pv-respond-status.bad{color:var(--a1)}
-.pv-respond.sent .field,.pv-respond.sent .pv-respond-row{opacity:.45;pointer-events:none}
+.pv-respond.sent .cm-main textarea,.pv-respond.sent .cm-extra{opacity:.45;pointer-events:none}
+@media(max-width:700px){.cm-extra{grid-template-columns:1fr;gap:.2rem}}
 .post-view.pv-swap .post-view-inner,.post-view.pv-swap .post-cover-banner{animation:pv-swap .5s cubic-bezier(.22,1,.36,1) both}
 @keyframes pv-swap{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(max-width:700px){.pv-nextprev,.pv-respond-row{grid-template-columns:1fr}.pv-np.next{grid-column:1}.pv-respond{padding:1.4rem}}
@@ -774,16 +789,23 @@ footer p{font-size:.75rem;color:var(--muted)}
         <input type="hidden" name="essay" id="r-essay">
         <input type="hidden" name="essay-link" id="r-link">
         <p style="display:none"><label>Leave this empty <input name="bot-field"></label></p>
-        <div class="pv-respond-head">
-          <div class="pv-respond-title">Write back</div>
-          <div class="pv-respond-sub" id="r-sub">This goes privately to the author. It won't appear on the site.</div>
+        <div class="cm-title">Comments</div>
+        <div class="cm-box" id="cm-box">
+          <div class="cm-avatar" id="cm-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></div>
+          <div class="cm-main">
+            <textarea name="message" id="r-msg" rows="1" placeholder="Add a comment&hellip;" onfocus="cmOpen()" oninput="cmGrow(this)" aria-label="Comment"></textarea>
+            <div class="errmsg" id="rmsg-err">Write something first.</div>
+            <div class="cm-extra">
+              <input type="text" name="name" id="r-name" placeholder="Name (optional)" autocomplete="name" oninput="cmAvatar(this.value)" aria-label="Name">
+              <input type="email" name="email" id="r-email" placeholder="Email (optional, never shown)" autocomplete="email" aria-label="Email">
+            </div>
+            <div class="cm-actions">
+              <span class="cm-note" id="r-sub">Comments are private.</span>
+              <span class="pv-respond-status" id="r-status"></span>
+              <button type="submit" class="cm-post" id="r-btn">Post</button>
+            </div>
+          </div>
         </div>
-        <div class="pv-respond-row">
-          <div class="field"><label>Name <span style="opacity:.5">(optional)</span></label><input type="text" name="name" id="r-name" placeholder="a stranger" autocomplete="name"></div>
-          <div class="field"><label>Email <span style="opacity:.5">(optional, if you'd like a reply)</span></label><input type="email" name="email" id="r-email" placeholder="you@somewhere.com" autocomplete="email"></div>
-        </div>
-        <div class="field" id="f-rmsg"><label>Your response *</label><textarea name="message" id="r-msg" placeholder="What did this stir up?" style="min-height:120px"></textarea><div class="errmsg" id="rmsg-err">Write something first.</div></div>
-        <div class="pv-respond-actions"><button type="submit" class="btn btn-fill" id="r-btn">Send privately</button><span class="pv-respond-status" id="r-status"></span></div>
       </form>
     </div>
   </div>
@@ -1086,8 +1108,21 @@ function postCardHTML(p,i){
   const coverUrl=p.coverId&&coverBlobMap[p.coverId];
   return`<div class="post-card" onclick="openPost(${i},this)">${coverUrl?`<img class="post-card-cover" src="${coverUrl}" alt="" loading="lazy" style="object-position:${esc(p.coverFocus||'center')}">`:''}<div class="${coverUrl?'post-card-body':'post-card-body-nocover'}"><div class="pmeta">${p.pinned?'<span class="pin-mark">✦ pinned</span>':''}${fmtDate(p.date)}<span class="pm-read"> · ${readLabel(p)}</span></div><div class="post-title">${esc(p.title)}</div><div class="post-exc">${esc(p.excerpt||'')}</div></div><span class="post-arrow">→</span></div>`;
 }
-const SECTION_LIMIT=4;
+// how many essays each section shows before "See all" (Infinity = always fully shown)
+const SECTION_LIMITS={minorattachments:4,opinion:6,bookreview:Infinity};
 const sectionExpanded={};
+function gridCols(grid){
+  const t=getComputedStyle(grid).gridTemplateColumns;
+  return Math.max(1,t&&t!=='none'?t.trim().split(/\s+/).length:1);
+}
+// the cap, rounded up so the last row is always full; 0 = nothing to fold
+function sectionCap(key,list){
+  const lim=SECTION_LIMITS[key]??6;
+  if(!isFinite(lim))return 0;
+  const cols=gridCols(document.getElementById('grid-'+key));
+  const cap=Math.ceil(lim/cols)*cols;
+  return list.length>cap?cap:0;
+}
 let sectionLists={};
 function renderSection(key,list){
   const sec=document.getElementById('section-'+key);
@@ -1095,9 +1130,12 @@ function renderSection(key,list){
   const btn=document.getElementById('seeall-'+key);
   sec.style.display=list.length?'block':'none';
   const open=!!sectionExpanded[key];
-  const shown=open?list:list.slice(0,SECTION_LIMIT);
+  if(list.length)sec.style.display='block';
+  const cap=sectionCap(key,list);
+  grid.dataset.cap=cap;
+  const shown=open||!cap?list:list.slice(0,cap);
   grid.innerHTML=shown.map(p=>postCardHTML(p,posts.indexOf(p))).join('');
-  if(list.length>SECTION_LIMIT){
+  if(cap){
     btn.style.display='inline-block';
     btn.textContent=open?'Show less':'See all '+list.length+' \u2192';
   }else{
@@ -1119,6 +1157,7 @@ function toggleSection(key){
   if(sectionBusy[key])return;
   const grid=document.getElementById('grid-'+key);
   const list=sectionLists[key]||[];
+  const CAP=sectionCap(key,list)||list.length;
   const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   sectionExpanded[key]=!sectionExpanded[key];
   if(reduce){renderSection(key,list);if(!sectionExpanded[key])document.getElementById('section-'+key).scrollIntoView({block:'start'});return;}
@@ -1128,7 +1167,7 @@ function toggleSection(key){
     const from=grid.offsetHeight;
     renderSection(key,list);
     const to=grid.scrollHeight;
-    [...grid.children].slice(SECTION_LIMIT).forEach((c,n)=>{
+    [...grid.children].slice(CAP).forEach((c,n)=>{
       c.style.setProperty('--d',n);
       c.classList.add('sa-in');
       c.addEventListener('animationend',()=>{c.classList.remove('sa-in');c.style.removeProperty('--d');},{once:true});
@@ -1136,10 +1175,10 @@ function toggleSection(key){
     animateGridHeight(grid,from,to,()=>{sectionBusy[key]=false;});
   }else{
     // collapse: fade extra cards out, then close the height and re-render
-    const extras=[...grid.children].slice(SECTION_LIMIT);
+    const extras=[...grid.children].slice(CAP);
     extras.forEach((c,n)=>{c.style.setProperty('--d',extras.length-1-n);c.classList.add('sa-out');});
     const from=grid.offsetHeight;
-    const keep=[...grid.children].slice(0,SECTION_LIMIT);
+    const keep=[...grid.children].slice(0,CAP);
     const last=keep[keep.length-1];
     const to=last?(last.getBoundingClientRect().bottom-grid.getBoundingClientRect().top):0;
     const sec=document.getElementById('section-'+key);
@@ -1162,6 +1201,10 @@ function renderWriting(){
     bookreview:pinFirst(posts.filter(p=>p.category==='Book Review')),
   };
   Object.keys(sectionLists).forEach(k=>renderSection(k,sectionLists[k]));
+  if(!window._capResize){window._capResize=true;let last='';addEventListener('resize',()=>{
+    const sig=Object.keys(sectionLists).map(k=>gridCols(document.getElementById('grid-'+k))).join();
+    if(sig!==last){last=sig;Object.keys(sectionLists).forEach(k=>{if(!sectionBusy[k])renderSection(k,sectionLists[k]);});}
+  });}
 }
 function openPost(i,cardEl){
   if(cardEl){
@@ -1227,13 +1270,16 @@ function resetResponse(p){
   f.classList.remove('sent');
   document.getElementById('r-essay').value=p.title;
   document.getElementById('r-link').value=postUrl(p);
-  document.getElementById('r-msg').value='';
+  document.getElementById('r-msg').value='';cmGrow(document.getElementById('r-msg'));document.getElementById('cm-box').classList.remove('open');
   document.getElementById('r-msg').classList.remove('err');document.getElementById('rmsg-err').classList.remove('show');
   const st=document.getElementById('r-status');st.textContent='';st.className='pv-respond-status';
-  const b=document.getElementById('r-btn');b.disabled=false;b.textContent='Send privately';
+  const b=document.getElementById('r-btn');b.disabled=false;b.textContent='Post';
   const who=(bioData.name||'').trim().split(/\s+/)[0];
-  document.getElementById('r-sub').textContent='This goes privately to '+(who||'the author')+'. It won\u2019t appear on the site.';
+  document.getElementById('r-sub').textContent='Comments are private \u00b7 only '+(who||'the author')+' sees them';
 }
+function cmOpen(){document.getElementById('cm-box').classList.add('open');}
+function cmGrow(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,400)+'px';}
+function cmAvatar(v){const a=document.getElementById('cm-avatar');const c=(v||'').trim().charAt(0);if(c){a.textContent=c;a.classList.add('has');}else{a.classList.remove('has');a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>';}}
 async function sendResponse(e){
   e.preventDefault();
   const f=document.getElementById('pv-respond');
@@ -1241,15 +1287,15 @@ async function sendResponse(e){
   if(!ta.value.trim()){ta.classList.add('err');err.classList.add('show');ta.focus();return;}
   ta.classList.remove('err');err.classList.remove('show');
   const b=document.getElementById('r-btn'),st=document.getElementById('r-status');
-  b.disabled=true;b.textContent='Sending…';st.textContent='';st.className='pv-respond-status';
+  b.disabled=true;b.textContent='Posting…';st.textContent='';st.className='pv-respond-status';
   try{
     const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()});
     if(!r.ok)throw new Error(r.status);
-    f.classList.add('sent');b.textContent='Sent ✦';
-    st.textContent='Received. Thank you for writing back.';st.classList.add('ok');
+    f.classList.add('sent');b.textContent='Posted';
+    st.textContent='Thanks for your comment.';st.classList.add('ok');
   }catch(_){
-    b.disabled=false;b.textContent='Send privately';
-    st.textContent='Couldn\u2019t send just now. Please try again in a moment.';st.classList.add('bad');
+    b.disabled=false;b.textContent='Post';
+    st.textContent='Couldn\u2019t post just now. Try again in a moment.';st.classList.add('bad');
   }
 }
 
