@@ -47,6 +47,13 @@ body.theme-moss{--bg:#151c14;--bg2:#1c2620;--bg3:#243028;--bdr:#2e3d2a;--muted:#
 .tp-toggle-btn:hover .tp-toggle-btn-inner{transform:rotate(180deg)}
 #theme-picker-overlay.compact .tp-toggle-btn{display:flex}
 #theme-picker-overlay.compact .tp-box{display:none}
+.tp-hint{position:absolute;top:44px;right:30px;display:flex;align-items:flex-end;gap:.15rem;pointer-events:none;white-space:nowrap;color:var(--a1);font-family:'Caveat',cursive;font-size:1.25rem;line-height:1;opacity:0;transform:translateY(4px) rotate(-2deg);transition:opacity .9s ease,transform .9s cubic-bezier(.22,1,.36,1)}
+.tp-hint svg{width:34px;height:24px;margin-bottom:.55rem;order:2;transform:scaleY(-1) rotate(8deg)}
+.tp-hint span{order:1;padding-bottom:.1rem}
+.tp-hint.show{opacity:.9;transform:translateY(0) rotate(-2deg)}
+.tp-toggle-btn.tp-nudge::after{content:'';position:absolute;inset:-1px;border-radius:50%;border:1.5px solid var(--a1);animation:tp-nudge 2.4s ease-out 3}
+@keyframes tp-nudge{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+@media (prefers-reduced-motion:reduce){.tp-toggle-btn.tp-nudge::after{animation:none}.tp-hint{transition:opacity .3s}}
 .tp-dropdown{
   display:none;position:absolute;top:44px;right:0;
   background:color-mix(in srgb,var(--bg) 96%,transparent);
@@ -193,7 +200,8 @@ nav{display:flex;align-items:stretch;border-bottom:1px solid var(--bdr);backgrou
 .hnav-node-label:hover .hnl-name{color:var(--head)}
 .hnav-node-label:hover .hnl-count{opacity:.8}
 .scroll-cue{grid-column:1;grid-row:2;position:relative;z-index:2;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.6rem;animation:cue 2s ease-in-out infinite;padding-top:1.5rem}
-.hero-tag{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--a2);margin-bottom:1.8rem}
+.hero-tag{display:flex;align-items:center;gap:.9rem;font-family:var(--sans);font-size:.66rem;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:1.8rem;font-variant-numeric:oldstyle-nums}
+.ht-rule{display:block;width:2.6rem;height:1px;background:currentColor;opacity:.6}
 .hero-title{font-family:var(--serif);font-weight:300;font-size:clamp(4rem,9vw,8.5rem);line-height:.95;color:var(--head);letter-spacing:-.04em;margin-bottom:2.5rem}
 .hero-title em{font-style:italic;color:var(--a1)}
 .hero-subtitle{font-family:var(--prose);font-style:italic;font-size:clamp(.95rem,2vw,1.15rem);color:var(--muted);margin-top:-.8rem;margin-bottom:2.5rem;letter-spacing:.01em;line-height:1.6;max-width:55ch;opacity:.85}
@@ -588,30 +596,8 @@ footer p{font-size:.75rem;color:var(--muted)}
 <body>
 
 <!-- THEME PICKER -->
-<div id="theme-picker-overlay">
-  <canvas id="tp-aurora"></canvas>
-  <div class="tp-flare"></div>
-  <div class="tp-box">
-    <div class="tp-title">[ choose your world ]</div>
-    <div class="tp-options">
-      <div class="tp-opt" data-theme="void" onclick="pickTheme('void')">
-        <div class="tp-swatch"><div class="tp-swatch-inner tp-sw-void"></div></div>
-        <span class="tp-label">Void</span>
-        <span class="tp-desc">ink-dark &amp; starlit &mdash; for the small hours</span>
-      </div>
-      <div class="tp-opt" data-theme="parchment" onclick="pickTheme('parchment')">
-        <div class="tp-swatch"><div class="tp-swatch-inner tp-sw-parchment"></div></div>
-        <span class="tp-label">Parchment</span>
-        <span class="tp-desc">warm paper &amp; sepia ink &mdash; for slow reading</span>
-      </div>
-      <div class="tp-opt" data-theme="moss" onclick="pickTheme('moss')">
-        <div class="tp-swatch"><div class="tp-swatch-inner tp-sw-moss"></div></div>
-        <span class="tp-label">Moss</span>
-        <span class="tp-desc">forest-hushed &amp; soft green &mdash; for wandering</span>
-      </div>
-    </div>
-    <button class="tp-skip" onclick="pickTheme(sessionStorage.getItem('tn_theme')||'void')" style="margin-top:2.4rem;background:rgba(240,228,208,.12);border:1px solid rgba(240,228,208,.2);cursor:pointer;font-family:'Courier New',monospace;font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(240,228,208,.55);padding:.5rem 1.4rem;border-radius:3px;transition:all .2s" onmouseover="this.style.background='rgba(240,228,208,.2)';this.style.color='rgba(240,228,208,.9)'" onmouseout="this.style.background='rgba(240,228,208,.12)';this.style.color='rgba(240,228,208,.55)'">skip →</button>
-  </div>
+<div id="theme-picker-overlay" class="compact">
+  <div class="tp-hint" id="tp-hint" aria-hidden="true"><svg viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M4 24c8-1 18-6 26-17"/><path d="M24 6l7 0.5-1.5 7"/></svg><span>try a new color</span></div>
   <button class="tp-toggle-btn" onclick="tpToggleDropdown()" aria-label="Change theme">
     <div class="tp-toggle-btn-inner"></div>
   </button>
@@ -657,7 +643,7 @@ footer p{font-size:.75rem;color:var(--muted)}
     <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
     <!-- LEFT -->
     <div class="hero-inner">
-      <div class="hero-tag">✦ you found it</div>
+      <div class="hero-tag" id="hero-tag"><span class="ht-rule"></span><span id="hero-tag-text">The Nest</span></div>
       <h1 class="hero-title">The<br><em>Nest.</em></h1>
       <div class="hero-subtitle" id="hero-subtitle"></div>
       <div class="nest-desc-block" id="nest-desc-display">A place where things live.</div>
@@ -1000,6 +986,11 @@ async function loadContent(){
   driftMsgs=rawDrifts
     .filter(d=>d.message&&d.message.trim())
     .map(d=>({text:d.name?d.message.trim()+'\n—'+d.name.trim():d.message.trim(),preset:true}));
+  {const ys=posts.map(p=>parseInt((p.date||'').slice(0,4),10)).filter(y=>y>1990);
+   const parts=[];if(ys.length)parts.push('Est. '+Math.min(...ys));
+   if(posts.length)parts.push(posts.length+' essay'+(posts.length===1?'':'s'));
+   if(tracksMeta.length)parts.push(tracksMeta.length+' song'+(tracksMeta.length===1?'':'s'));
+   const ht=document.getElementById('hero-tag-text');if(ht&&parts.length)ht.textContent=parts.join(' \u00b7 ');}
   renderBio();renderWriting();if(_currentPage==='ten-minutes')renderTenMinutes();if(window.updateConstellationCounts)window.updateConstellationCounts();renderMusic();showLoadNote();updateEggBadges();renderDriftCount();
 }
 
@@ -1874,7 +1865,19 @@ function pickTheme(name){
   }
   document.getElementById('tp-dropdown').classList.remove('open');
 }
-function tpToggleDropdown(){document.getElementById('tp-dropdown').classList.toggle('open');}
+function tpToggleDropdown(){tpHintHide();document.getElementById('tp-dropdown').classList.toggle('open');}
+function tpHintShow(){
+  try{if(localStorage.getItem('tn_hint_seen'))return;}catch(e){}
+  if(document.getElementById('tp-dropdown').classList.contains('open'))return;
+  const h=document.getElementById('tp-hint');if(!h)return;
+  h.classList.add('show');document.querySelector('.tp-toggle-btn').classList.add('tp-nudge');
+  try{localStorage.setItem('tn_hint_seen','1')}catch(e){}
+  setTimeout(tpHintHide,9000);
+}
+function tpHintHide(){
+  const h=document.getElementById('tp-hint');if(h)h.classList.remove('show');
+  const b=document.querySelector('.tp-toggle-btn');if(b)b.classList.remove('tp-nudge');
+}
 document.addEventListener('click',function(e){
   const overlay=document.getElementById('theme-picker-overlay');
   if(overlay.classList.contains('compact')&&!overlay.contains(e.target))document.getElementById('tp-dropdown').classList.remove('open');
@@ -1991,19 +1994,18 @@ function tpSwitchTheme(name){
 
 /* ── BOOT ── */
 (function(){
-  if(!sessionStorage.getItem('tn_theme')&&/^#\/ten-minutes/.test(location.hash)){sessionStorage.setItem('tn_theme','void');try{sessionStorage.setItem('tn_tm_seen','1')}catch(e){}}
-  const saved=sessionStorage.getItem('tn_theme');
-  const overlay=document.getElementById('theme-picker-overlay');
-  if(saved){
-    document.body.classList.add('theme-'+saved);
-    overlay.classList.add('compact');
-    const el=document.getElementById('tpopt-'+saved);if(el)el.classList.add('active');
-    pickTheme(saved);
-  }else{
-    // first visit — show the choose your world screen
-    document.body.classList.add('theme-void');
-    // don't auto-pick, let user choose; overlay stays visible
-    tpLaunch(overlay);
+  let saved=null;try{saved=sessionStorage.getItem('tn_theme');}catch(e){}
+  if(!['void','parchment','moss'].includes(saved))saved=null;
+  const firstVisit=!saved;
+  const viaPath=/^#\/ten-minutes/.test(location.hash);
+  if(firstVisit&&viaPath){try{sessionStorage.setItem('tn_tm_seen','1')}catch(e){}}
+  const theme=saved||'parchment';
+  document.body.classList.add('theme-'+theme);
+  document.getElementById('theme-picker-overlay').classList.add('compact');
+  pickTheme(theme);
+  if(firstVisit){
+    setTimeout(tmCardShow,3500);
+    setTimeout(tpHintShow,12000);
   }
 })();
 
